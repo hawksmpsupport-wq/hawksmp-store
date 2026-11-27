@@ -1,6 +1,5 @@
 /* The open-source Minecraft font (IdreesInc/Minecraft-Font), loaded from jsDelivr instead of copied into this repo. */
 @font-face { font-family: "Minecraft"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/IdreesInc/Minecraft-Font@v1.0/Minecraft.otf") format("opentype"); }
-@font-face { font-family: "Minecraft"; font-weight: 700; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/IdreesInc/Minecraft-Font@v1.0/Minecraft-Bold.otf") format("opentype"); }
 
 :root {
   --bg: #111113;
@@ -49,7 +48,7 @@ code { font-family: ui-monospace, Consolas, monospace; }
 
 .head { text-align: center; padding: 18px 16px 6px; }
 .head .logo { width: min(300px, 72vw); height: auto; filter: drop-shadow(0 0 22px #f2a51647) drop-shadow(0 0 6px #f2a5162e); }
-.head h1 { margin: 6px 0 4px; font: 700 40px/1.2 var(--display); }
+.head h1 { margin: 6px 0 4px; font: 400 40px/1.2 var(--display); }
 .head p { margin: 0 0 14px; color: var(--muted); }
 .ip { background: none; border: 0; color: var(--text); cursor: pointer; padding: 4px 8px; font-size: 15px; display: inline-flex; gap: 10px; align-items: center; }
 .ip code { border-bottom: 1px dashed var(--muted); }
@@ -62,7 +61,7 @@ code { font-family: ui-monospace, Consolas, monospace; }
 main { max-width: 1072px; margin: 0 auto; padding: 24px 16px 40px; }
 section + section { margin-top: 44px; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-.sec-head h2 { margin: 0; font: 700 30px var(--display); }
+.sec-head h2 { margin: 0; font: 400 30px var(--display); }
 .sec-head p { margin: 0; color: var(--muted); font-size: 14px; text-align: right; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
@@ -70,7 +69,7 @@ section + section { margin-top: 44px; }
   background: var(--card); border: 1px solid var(--line); border-radius: 16px;
   padding: 26px; display: flex; flex-direction: column;
 }
-.card h3 { margin: 0; font: 700 36px/1.2 var(--display); color: var(--accent, var(--text)); }
+.card h3 { margin: 0; font: 400 36px/1.2 var(--display); color: var(--accent, var(--text)); }
 .card .img { display: grid; place-items: center; height: 150px; margin-bottom: 14px; }
 .card .img img { max-width: 80%; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
 .item { cursor: default; text-align: center; }
@@ -87,10 +86,10 @@ section + section { margin-top: 44px; }
 .price {
   display: flex; align-items: baseline; justify-content: center; gap: 8px; width: 100%;
   background: var(--gold-bg); border: 1px solid var(--gold-line); border-radius: 12px; padding: 13px 14px;
-  color: var(--gold); font: 700 24px var(--display); cursor: pointer;
+  color: var(--gold); font: 400 24px var(--display); cursor: pointer;
 }
 .price:hover { border-color: var(--gold); }
-.price small { font: 700 14px var(--display); }
+.price small { font: 400 14px var(--display); }
 .price em { font: 400 14px var(--display); font-style: normal; color: var(--muted); }
 .price s { color: var(--muted); font-size: 14px; font-weight: 500; }
 
@@ -109,7 +108,7 @@ section + section { margin-top: 44px; }
 }
 .drawer.open { transform: none; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; }
-.drawer-head h2 { margin: 0; font: 700 24px var(--display); }
+.drawer-head h2 { margin: 0; font: 400 24px var(--display); }
 .x { background: none; border: 0; color: var(--muted); font-size: 28px; cursor: pointer; line-height: 1; }
 .lines { list-style: none; margin: 12px 0; padding: 0; overflow: auto; flex: 1; }
 .lines li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -119,7 +118,7 @@ section + section { margin-top: 44px; }
 
 dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 24px; width: min(440px, calc(100vw - 32px)); }
 dialog::backdrop { background: #000b; }
-dialog h2 { margin: 0 0 6px; font: 700 22px var(--display); }
+dialog h2 { margin: 0 0 6px; font: 400 22px var(--display); }
 dialog code { background: var(--card-2); padding: 1px 5px; border-radius: 4px; }
 dialog input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 16px system-ui, sans-serif; }
 dialog input:focus { outline: 2px solid var(--gold); border-color: transparent; }
@@ -127,7 +126,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16
 
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 48px; }
 footer p { margin: 4px 0; }
-footer .brand { font: 700 20px var(--display); color: var(--text); }
+footer .brand { font: 400 20px var(--display); color: var(--text); }
 
 @media (max-width: 640px) {
   .sec-head { flex-direction: column; gap: 2px; }
