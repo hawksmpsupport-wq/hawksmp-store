@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HawkSMP Store</title>
+<meta name="description" content="Ranks, keys and more for HawkSMP. Every purchase supports the server.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="/"><img src="favicon.png" alt="" width="32" height="32"><span>HawkSMP</span></a>
+  <button class="ip" id="ip" type="button" title="Copy server address">
+    <span class="dot"></span><span>HAWKSMP.NET</span><small id="online"></small>
+  </button>
+  <nav class="actions">
+    <a class="btn ghost" href="https://discord.gg/hawksmp" target="_blank" rel="noopener">Discord</a>
+    <button class="btn ghost" id="user-btn" type="button">Log in</button>
+    <button class="btn primary" id="cart-btn" type="button">Cart <span class="badge" id="cart-count">0</span></button>
+  </nav>
+</header>
+
+<section class="hero">
+  <img class="logo" src="logo.png" alt="HawkSMP" width="640" height="360">
+  <p>Season 2 is live. Every purchase keeps the server running.</p>
+</section>
+
+<div class="notice" id="notice" hidden></div>
+
+<main>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <p class="cat-desc" id="cat-desc"></p>
+  <div class="grid" id="grid"><p class="muted">Loading the store…</p></div>
+</main>
+
+<footer>
+  <p>HawkSMP is not affiliated with Mojang or Microsoft. Payments are handled by Tebex.</p>
+  <p><a href="https://hawksmp-store.tebex.store" rel="noopener">Classic store</a> · <a href="https://discord.gg/hawksmp" rel="noopener">Support</a></p>
+</footer>
+
+<aside class="drawer" id="cart" aria-hidden="true">
+  <div class="drawer-head"><h2>Your cart</h2><button class="x" data-close type="button" aria-label="Close">×</button></div>
+  <p class="muted" id="cart-user"></p>
+  <ul class="lines" id="cart-lines"></ul>
+  <div class="drawer-foot">
+    <div class="total"><span>Total</span><strong id="cart-total">–</strong></div>
+    <button class="btn primary wide" id="checkout" type="button" disabled>Checkout</button>
+  </div>
+</aside>
+
+<dialog id="login">
+  <form method="dialog" id="login-form">
+    <h2>Who is this for?</h2>
+    <p class="muted">Enter your Minecraft name. Bedrock players: start it with a dot, like <code>.Steve</code>.</p>
+    <input id="login-name" name="name" required minlength="2" maxlength="17" pattern="\.?[A-Za-z0-9_]{2,16}" autocomplete="nickname" placeholder="Username">
+    <div class="row"><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn primary" value="ok" type="submit">Continue</button></div>
+  </form>
+</dialog>
+
+<dialog id="info">
+  <div class="drawer-head"><h2 id="info-title"></h2><button class="x" data-close type="button" aria-label="Close">×</button></div>
+  <div class="info-body" id="info-body"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
