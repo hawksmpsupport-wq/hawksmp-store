@@ -63,13 +63,28 @@ function showCategory(i) {
   [...$("tabs").children].forEach((t, j) => t.setAttribute("aria-selected", i === j));
   history.replaceState(null, "", "#" + c.slug);
   $("cat-desc").innerHTML = c.description || ""; // HTML written in the Tebex panel
-  $("grid").replaceChildren(...c.packages.map(card));
+  $("grid").replaceChildren(...groupByName(c.packages).map(card));
 }
 
-function card(p) {
+// A rank sold monthly and for life is two Tebex packages with the same name: one subscription, one single.
+function groupByName(packages) {
+  const groups = new Map();
+  for (const p of packages) groups.set(p.name, [...(groups.get(p.name) || []), p]);
+  return [...groups.values()];
+}
+
+// [package, purchase type] pairs, monthly first. A "both" package is one price, buyable either way.
+function options(pkgs) {
+  const rank = ([, t]) => (t === "subscription" ? 0 : 1);
+  return pkgs.flatMap((p) => (p.type === "both" ? [[p, "subscription"], [p, "single"]] : [[p, p.type]]))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+function card(pkgs) {
+  const p = pkgs[0];
   const el = document.createElement("article");
   el.className = "card";
-  el.innerHTML = `<div class="img"></div><h3></h3><div class="price"></div><div class="row"></div>`;
+  el.innerHTML = `<div class="img"></div><div class="head"><h3></h3></div><div class="opts"></div>`;
   if (p.image) {
     const img = new Image();
     img.src = p.image;
@@ -78,17 +93,22 @@ function card(p) {
     el.querySelector(".img").append(img);
   }
   el.querySelector("h3").textContent = p.name;
-  const price = el.querySelector(".price");
-  if (p.discount > 0) price.append(Object.assign(document.createElement("s"), { textContent: money(p.total_price + p.discount) }));
-  price.append(money(p.total_price));
-  if (p.type === "subscription") price.append(Object.assign(document.createElement("small"), { textContent: " / month" }));
+  el.querySelector(".head").append(button("Perks", "link", () => openInfo(p)));
 
-  const row = el.querySelector(".row");
-  const info = button("Info", "ghost", () => openInfo(p));
-  row.append(info);
-  // "both" packages can be bought once or as a subscription
-  if (p.type === "both") row.append(button("Buy", "primary", () => add(p, "single")), button("Monthly", "primary", () => add(p, "subscription")));
-  else row.append(button("Add to cart", "primary", () => add(p, p.type)));
+  const opts = options(pkgs);
+  const hasMonthly = opts.some(([, t]) => t === "subscription");
+  for (const [pkg, type] of opts) {
+    const row = document.createElement("div");
+    row.className = "opt";
+    row.innerHTML = `<span class="label"></span><span class="price"></span>`;
+    row.querySelector(".label").textContent = type === "subscription" ? "Monthly" : hasMonthly ? "Lifetime" : "";
+    const price = row.querySelector(".price");
+    if (pkg.discount > 0) price.append(Object.assign(document.createElement("s"), { textContent: money(pkg.total_price + pkg.discount) }));
+    price.append(money(pkg.total_price));
+    if (type === "subscription") price.append(Object.assign(document.createElement("small"), { textContent: "/mo" }));
+    row.append(button(type === "subscription" ? "Subscribe" : "Buy", "primary", () => add(pkg, type)));
+    el.querySelector(".opts").append(row);
+  }
   return el;
 }
 
@@ -181,9 +201,10 @@ function renderCart() {
     const li = document.createElement("li");
     li.innerHTML = `<img alt=""><div class="grow"><strong></strong><div class="muted"></div></div>`;
     li.querySelector("img").src = p.image || "favicon.png";
-    li.querySelector("strong").textContent = p.name + (p.in_basket.quantity > 1 ? ` ×${p.in_basket.quantity}` : "");
+    li.querySelector("strong").textContent = p.name + (p.in_basket.quantity > 1 ? ` ×${p.in_basket.quantity}` : "")
+      + (p.type === "subscription" || p.in_basket.type === "subscription" ? " (monthly)" : "");
     li.querySelector(".muted").textContent = money(p.in_basket.price);
-    li.append(button("Remove", "", () => remove(p.id)));
+    li.append(button("Remove", "link danger", () => remove(p.id)));
     return li;
   }));
   if (!items.length) $("cart-lines").innerHTML = '<li class="muted">Your cart is empty.</li>';
