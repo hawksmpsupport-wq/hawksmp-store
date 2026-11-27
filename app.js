@@ -38,32 +38,30 @@ async function loadStore() {
   try {
     categories = (await call(`/accounts/${TOKEN}/categories?includePackages=1`)).filter((c) => c.packages.length);
   } catch (e) {
-    $("grid").innerHTML = "";
+    $("sections").innerHTML = "";
     return notice("The store couldn't load. Try again in a minute. (" + e.message + ")", true);
   }
   const cur = categories[0]?.packages[0]?.currency || "EUR";
   const fmt = new Intl.NumberFormat(undefined, { style: "currency", currency: cur });
   money = (n) => fmt.format(n);
-  $("tabs").replaceChildren(...categories.map((c, i) => {
-    const b = document.createElement("button");
-    b.className = "tab";
-    b.type = "button";
-    b.role = "tab";
-    b.textContent = c.name;
-    b.onclick = () => showCategory(i);
-    return b;
-  }));
-  const wanted = categories.findIndex((c) => c.slug === location.hash.slice(1));
-  showCategory(Math.max(0, wanted));
+  $("sections").replaceChildren(...(categories.length ? categories.map(section) : [Object.assign(document.createElement("p"), { className: "muted center", textContent: "Nothing for sale right now." })]));
 }
 
-function showCategory(i) {
-  const c = categories[i];
-  if (!c) return ($("grid").innerHTML = '<p class="muted">Nothing for sale right now.</p>');
-  [...$("tabs").children].forEach((t, j) => t.setAttribute("aria-selected", i === j));
-  history.replaceState(null, "", "#" + c.slug);
-  $("cat-desc").innerHTML = c.description || ""; // HTML written in the Tebex panel
-  $("grid").replaceChildren(...groupByName(c.packages).map(card));
+/** One category = a heading with its tagline and a grid of cards, all on one page. */
+function section(c) {
+  const el = document.createElement("section");
+  el.id = c.slug;
+  el.innerHTML = `<div class="sec-head"><h2></h2><p></p></div><div class="grid"></div>`;
+  el.querySelector("h2").textContent = c.name;
+  el.querySelector("p").textContent = plain(c.description); // text only: the Tebex panel writes HTML
+  el.querySelector(".grid").replaceChildren(...groupByName(c.packages).map(card));
+  return el;
+}
+
+function plain(html) {
+  const d = document.createElement("div");
+  d.innerHTML = html || "";
+  return d.textContent.replace(/\s+/g, " ").trim();
 }
 
 // A rank sold monthly and for life is two Tebex packages with the same name: one subscription, one single.
@@ -80,34 +78,44 @@ function options(pkgs) {
     .sort((a, b) => rank(a) - rank(b));
 }
 
+// The panel descriptions are one sentence of comma-separated perks; show them as rows.
+// shortcut: splits on commas and full stops, so a perk that contains a comma becomes two rows; write perks one per line in Tebex to fix.
+function perks(html) {
+  const d = document.createElement("div");
+  d.innerHTML = (html || "").replace(/<\/(p|li|div)>|<br\s*\/?>/gi, "\n");
+  return d.textContent.replace(/ /g, " ").split(/[\n,]+|\.\s+/)
+    .map((s) => s.replace(/^(and|includes)\s+/i, "").replace(/\.$/, "").trim())
+    .filter(Boolean)
+    .map((s) => s[0].toUpperCase() + s.slice(1));
+}
+
 function card(pkgs) {
   const p = pkgs[0];
+  const opts = options(pkgs);
+  const isRank = opts.some(([, t]) => t === "subscription");
   const el = document.createElement("article");
-  el.className = "card";
-  el.innerHTML = `<div class="img"></div><div class="head"><h3></h3></div><div class="opts"></div>`;
-  if (p.image) {
+  el.className = "card" + (isRank ? " rank" : " item");
+  el.innerHTML = `<div class="img"></div><h3></h3><ul class="perks"></ul><div class="buy"></div>`;
+  el.querySelector("h3").textContent = p.name;
+  if (!isRank && p.image) {
     const img = new Image();
     img.src = p.image;
-    img.alt = "";
+    img.alt = p.name;
     img.loading = "lazy";
     el.querySelector(".img").append(img);
-  }
-  el.querySelector("h3").textContent = p.name;
-  el.querySelector(".head").append(button("Perks", "link", () => openInfo(p)));
+  } else el.querySelector(".img").remove();
+  el.querySelector(".perks").replaceChildren(...perks(p.description).map((t) => Object.assign(document.createElement("li"), { textContent: t })));
 
-  const opts = options(pkgs);
-  const hasMonthly = opts.some(([, t]) => t === "subscription");
   for (const [pkg, type] of opts) {
-    const row = document.createElement("div");
-    row.className = "opt";
-    row.innerHTML = `<span class="label"></span><span class="price"></span>`;
-    row.querySelector(".label").textContent = type === "subscription" ? "Monthly" : hasMonthly ? "Lifetime" : "";
-    const price = row.querySelector(".price");
-    if (pkg.discount > 0) price.append(Object.assign(document.createElement("s"), { textContent: money(pkg.total_price + pkg.discount) }));
-    price.append(money(pkg.total_price));
-    if (type === "subscription") price.append(Object.assign(document.createElement("small"), { textContent: "/mo" }));
-    row.append(button(type === "subscription" ? "Subscribe" : "Buy", "primary", () => add(pkg, type)));
-    el.querySelector(".opts").append(row);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "price" + (type === "subscription" ? " main" : "");
+    b.setAttribute("aria-label", `${type === "subscription" ? "Subscribe to" : "Buy"} ${pkg.name} for ${money(pkg.total_price)}`);
+    if (pkg.discount > 0) b.append(Object.assign(document.createElement("s"), { textContent: money(pkg.total_price + pkg.discount) }));
+    b.append(money(pkg.total_price), Object.assign(document.createElement("small"), { textContent: pkg.currency }));
+    if (isRank) b.append(Object.assign(document.createElement("em"), { textContent: type === "subscription" ? "/month" : "one time" }));
+    b.onclick = () => add(pkg, type);
+    el.querySelector(".buy").append(b);
   }
   return el;
 }
@@ -119,12 +127,6 @@ function button(text, kind, onclick) {
   b.textContent = text;
   b.onclick = onclick;
   return b;
-}
-
-function openInfo(p) {
-  $("info-title").textContent = p.name;
-  $("info-body").innerHTML = p.description || "<p>No description yet.</p>"; // HTML written in the Tebex panel
-  $("info").showModal();
 }
 
 /* ---------- username + basket ---------- */
