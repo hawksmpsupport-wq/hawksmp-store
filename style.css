@@ -9,9 +9,9 @@
   --text: #f3f3f5;
   --muted: #9b9ba6;
   --gold: #f2a516;
-  --buy-bg: #1c1c20;
-  --buy-line: #34343b;
-  --buy-text: #e6e6ea;
+  --buy-bg: #211e12;
+  --buy-line: #5a4d1f;
+  --buy-text: #f2c516;
   --gold-bg: #231c0c;
   --gold-line: #4d3b12;
   --red: #e0444c;
@@ -89,10 +89,10 @@ section + section { margin-top: 44px; }
 .price {
   display: flex; align-items: baseline; justify-content: center; gap: 8px; width: 100%;
   background: var(--buy-bg); border: 1px solid var(--buy-line); border-radius: 12px; padding: 13px 14px;
-  color: var(--buy-text); font: 700 14px var(--display); white-space: nowrap; cursor: pointer;
+  color: var(--buy-text); font: 700 22px var(--display); white-space: nowrap; cursor: pointer;
 }
-.price:hover { border-color: #5a5a64; }
-.price em { font: 700 14px var(--display); font-style: normal; color: var(--muted); }
+.price:hover { border-color: #8a7428; background: #28240f; }
+.price em { font: 700 14px var(--display); font-style: normal; color: #b3ad94; }
 .price s { color: var(--muted); font-size: 14px; font-weight: 500; }
 
 /* soft white glow that follows the mouse (app.js moves it); not shown on touch screens */
