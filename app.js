@@ -157,7 +157,7 @@ document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => show(b.
 /* ---------- who is buying: Minecraft name, then Discord ---------- */
 
 // Public id of the Discord application (Developer Portal, OAuth2). Empty = the Discord step is skipped.
-const DISCORD_CLIENT_ID = "";
+const DISCORD_CLIENT_ID = "1560353485042483320";
 
 const user = () => store.get("hawk.user");
 const discord = () => { try { return JSON.parse(store.get("hawk.discord")); } catch { return null; } };
