@@ -191,11 +191,25 @@ async function ensureBasket() {
 async function add(p, type) {
   try {
     if (!(await ensureBasket())) return;
+    // shortcut: every package is a rank bought once, so no quantities; allow them when keys or items are sold.
+    const lines = basket.packages || [];
+    if (lines.some((x) => x.id === p.id)) { openCart(); return notice("That is already in your cart."); }
+    const other = lines.find((x) => x.name === p.name); // monthly and lifetime of the same rank replace each other
+    if (other) await remove(other.id);
     const body = { package_id: p.id, quantity: 1 };
     if (type === "subscription") body.type = "subscription";
     basket = await call(`/baskets/${basket.ident}/packages`, "POST", body);
     renderCart();
     openCart();
+  } catch (e) {
+    notice(e.message, true);
+  }
+}
+
+async function setQty(id, quantity) {
+  try {
+    basket = await call(`/baskets/${basket.ident}/packages/${id}`, "PUT", { quantity });
+    renderCart();
   } catch (e) {
     notice(e.message, true);
   }
@@ -220,6 +234,7 @@ function renderCart() {
     li.querySelector("strong").textContent = p.name + (p.in_basket.quantity > 1 ? ` ×${p.in_basket.quantity}` : "")
       + (p.type === "subscription" || p.in_basket.type === "subscription" ? " (monthly)" : "");
     li.querySelector(".muted").textContent = money(p.in_basket.price);
+    if (p.in_basket.quantity > 1) li.append(button("−1", "link", () => setQty(p.id, p.in_basket.quantity - 1)));
     li.append(button("Remove", "link danger", () => remove(p.id)));
     return li;
   }));
