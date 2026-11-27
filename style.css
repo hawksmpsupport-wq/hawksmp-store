@@ -1,5 +1,5 @@
-/* The open-source Minecraft font (IdreesInc/Minecraft-Font), loaded from jsDelivr instead of copied into this repo. */
-@font-face { font-family: "Minecraft"; font-weight: 400; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/IdreesInc/Minecraft-Font@v1.0/Minecraft.otf") format("opentype"); }
+/* Minecraftia (Andrew Tyler), supplied by the server owner, self-hosted. */
+@font-face { font-family: "Minecraftia"; font-weight: 400; font-display: swap; src: url("fonts/Minecraftia-Regular.ttf") format("truetype"); }
 
 :root {
   --bg: #111113;
@@ -9,11 +9,14 @@
   --text: #f3f3f5;
   --muted: #9b9ba6;
   --gold: #f2a516;
+  --buy-bg: #1d1c1a;
+  --buy-line: #36342c;
+  --buy-text: #e2d3a0;
   --gold-bg: #231c0c;
   --gold-line: #4d3b12;
   --red: #e0444c;
   --green: #4cc76f;
-  --display: "Minecraft", ui-monospace, Consolas, monospace;
+  --display: "Minecraftia", ui-monospace, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -85,10 +88,10 @@ section + section { margin-top: 44px; }
 .buy { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
 .price {
   display: flex; align-items: baseline; justify-content: center; gap: 8px; width: 100%;
-  background: var(--gold-bg); border: 1px solid var(--gold-line); border-radius: 12px; padding: 13px 14px;
-  color: var(--gold); font: 400 24px var(--display); cursor: pointer;
+  background: var(--buy-bg); border: 1px solid var(--buy-line); border-radius: 12px; padding: 13px 14px;
+  color: var(--buy-text); font: 400 24px var(--display); cursor: pointer;
 }
-.price:hover { border-color: var(--gold); }
+.price:hover { border-color: #6a5f3a; }
 .price small { font: 400 14px var(--display); }
 .price em { font: 400 14px var(--display); font-style: normal; color: var(--muted); }
 .price s { color: var(--muted); font-size: 14px; font-weight: 500; }
@@ -133,3 +136,6 @@ footer .brand { font: 400 20px var(--display); color: var(--text); }
   .sec-head p { text-align: left; }
   .card { padding: 20px; }
 }
+
+/* Minecraftia has tall default line metrics and the font shorthands above reset line-height, so pin it last */
+.sec-head h2, .price, .price small, .price em, .drawer-head h2, dialog h2, footer .brand, .total { line-height: 1.2; }
