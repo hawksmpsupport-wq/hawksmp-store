@@ -92,6 +92,15 @@ function perks(html) {
 // Rank colours by package name: VIP green, VIP+ darker green, Hawk yellow. Other ranks fall back to the gold in the CSS.
 const RANK_COLORS = { vip: "#4cd964", "vip+": "#1f9d4a", hawk: "#f2c516" };
 
+// "4 homes" becomes "Homes ... 4" like the DonutSMP cards; other perks stay a plain label.
+function perkRow(t) {
+  const li = document.createElement("li");
+  const m = t.match(/^(\d[\d,.]*)\s+(.+)$/);
+  if (!m) return Object.assign(li, { textContent: t });
+  li.append(Object.assign(document.createElement("span"), { textContent: m[2][0].toUpperCase() + m[2].slice(1) }), Object.assign(document.createElement("b"), { textContent: m[1] }));
+  return li;
+}
+
 function card(pkgs) {
   const p = pkgs[0];
   const opts = options(pkgs);
@@ -109,7 +118,7 @@ function card(pkgs) {
     img.loading = "lazy";
     el.querySelector(".img").append(img);
   } else el.querySelector(".img").remove();
-  el.querySelector(".perks").replaceChildren(...perks(p.description).map((t) => Object.assign(document.createElement("li"), { textContent: t })));
+  el.querySelector(".perks").replaceChildren(...perks(p.description).map(perkRow));
 
   for (const [pkg, type] of opts) {
     const b = document.createElement("button");

@@ -9,9 +9,9 @@
   --text: #f3f3f5;
   --muted: #9b9ba6;
   --gold: #f2a516;
-  --buy-bg: #211e12;
-  --buy-line: #5a4d1f;
-  --buy-text: #f2c516;
+  --buy-bg: #1e1d1a;
+  --buy-line: #3a3524;
+  --buy-text: #f0c43c;
   --gold-bg: #231c0c;
   --gold-line: #4d3b12;
   --red: #e0444c;
@@ -70,20 +70,21 @@ section + section { margin-top: 44px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-  padding: 26px; display: flex; flex-direction: column; text-align: center;
+  padding: 26px; display: flex; flex-direction: column;
 }
-.card h3 { margin: 0; font: 700 36px/1.2 var(--display); color: var(--accent, var(--text)); }
+.card h3 { margin: 0; font: 700 30px/1.2 var(--display); color: var(--accent, var(--text)); }
 .card .img { display: grid; place-items: center; height: 150px; margin-bottom: 14px; }
 .card .img img { max-width: 80%; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
 .item { cursor: default; text-align: center; }
 .item h3 { font-size: 24px; color: var(--text); }
 
 .perks { list-style: none; margin: 18px 0 24px; padding: 0; }
-.perks li { padding: 13px 0; border-bottom: 1px solid var(--line); color: #d4d4da; font-size: 14px; }
+.perks li { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); color: #c9c9d0; font-size: 14px; }
+.perks b { color: var(--text); font-size: 15px; }
 .perks li:last-child { border-bottom: 0; }
 .perks:empty { display: none; }
 .item .perks { margin: 8px 0 14px; }
-.item .perks li { border: 0; padding: 2px 0; color: var(--muted); }
+.item .perks li { display: block; border: 0; padding: 2px 0; color: var(--muted); }
 
 .buy { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
 .price {
@@ -91,9 +92,9 @@ section + section { margin-top: 44px; }
   background: var(--buy-bg); border: 1px solid var(--buy-line); border-radius: 12px; padding: 20px 14px 6px;
   color: var(--buy-text); font: 400 22px var(--display); white-space: nowrap; cursor: pointer;
 }
-.price:hover { border-color: #8a7428; background: #28240f; }
+.price:hover { border-color: #5e5230; background: #23211b; }
 .price small { font: 400 14px var(--display); }
-.price em { font: 400 14px var(--display); font-style: normal; color: #b3ad94; }
+.price em { font: 400 14px var(--display); font-style: normal; color: #8f8f99; }
 .price s { color: var(--muted); font-size: 14px; font-weight: 500; }
 
 /* soft white glow that follows the mouse (app.js moves it); not shown on touch screens */
