@@ -51,7 +51,7 @@ code { font-family: ui-monospace, Consolas, monospace; }
 .badge { background: var(--gold-bg); color: var(--gold); border-radius: 6px; padding: 0 6px; font-size: 12px; }
 
 .head { text-align: center; padding: 18px 16px 6px; }
-.head .logo { width: min(300px, 72vw); height: auto; filter: drop-shadow(0 0 22px #f2a51647) drop-shadow(0 0 6px #f2a5162e); }
+.head .logo { height: 130px; width: auto; filter: drop-shadow(0 0 22px #f2a51647) drop-shadow(0 0 6px #f2a5162e); }
 .head h1 { margin: 6px 0 4px; font: 400 40px/1.2 var(--display); }
 .head p { margin: 0 0 16px; color: var(--muted); font: 400 20px/1.4 var(--display); }
 .ip { font-family: var(--display); font-weight: 700; background: none; border: 0; color: var(--text); cursor: pointer; padding: 4px 8px; font-size: 15px; display: inline-flex; gap: 10px; align-items: center; }
