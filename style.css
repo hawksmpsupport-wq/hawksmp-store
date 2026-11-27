@@ -63,14 +63,14 @@ code { font-family: ui-monospace, Consolas, monospace; }
 
 main { max-width: 1072px; margin: 0 auto; padding: 24px 16px 40px; }
 section + section { margin-top: 44px; }
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.sec-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-bottom: 22px; }
 .sec-head h2 { margin: 0; font: 700 30px var(--display); }
-.sec-head p { margin: 0; color: var(--muted); font-size: 14px; text-align: right; }
+.sec-head p { margin: 0; color: var(--muted); font-size: 14px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-  padding: 26px; display: flex; flex-direction: column;
+  padding: 26px; display: flex; flex-direction: column; text-align: center;
 }
 .card h3 { margin: 0; font: 700 36px/1.2 var(--display); color: var(--accent, var(--text)); }
 .card .img { display: grid; place-items: center; height: 150px; margin-bottom: 14px; }
@@ -131,8 +131,6 @@ footer p { margin: 4px 0; }
 footer .brand { font: 700 20px var(--display); color: var(--text); }
 
 @media (max-width: 640px) {
-  .sec-head { flex-direction: column; gap: 2px; }
-  .sec-head p { text-align: left; }
   .card { padding: 20px; }
 }
 
