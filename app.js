@@ -128,7 +128,7 @@ function card(pkgs) {
     if (pkg.discount > 0) b.append(Object.assign(document.createElement("s"), { textContent: money(pkg.total_price + pkg.discount) }));
     b.append(money(pkg.total_price), Object.assign(document.createElement("small"), { textContent: pkg.currency }));
     if (isRank) b.append(Object.assign(document.createElement("em"), { textContent: type === "subscription" ? "/month" : "one time" }));
-    b.onclick = () => add(pkg, type);
+    b.onclick = () => buy(pkg, type);
     el.querySelector(".buy").append(b);
   }
   return el;
@@ -143,108 +143,171 @@ function button(text, kind, onclick) {
   return b;
 }
 
-/* ---------- username + basket ---------- */
+/* ---------- views ---------- */
 
-function askUsername() {
-  return new Promise((resolve) => {
-    const d = $("login");
-    $("login-name").value = store.get("hawk.user") || "";
-    d.onclose = () => {
-      const name = $("login-name").value.trim();
-      if (d.returnValue !== "ok" || !name) return resolve(null);
-      if (name !== store.get("hawk.user")) store.set("hawk.basket", null); // a basket belongs to one player
-      store.set("hawk.user", name);
-      showUser();
-      resolve(name);
-    };
-    d.showModal();
-  });
+function show(name) {
+  document.querySelectorAll("[data-view]").forEach((el) => (el.hidden = el.dataset.view !== name));
+  $("notice").hidden = true;
+  window.scrollTo({ top: 0 });
+  if (name === "login") { $("login-err").hidden = true; $("login-name").focus(); }
+  if (name === "checkout") renderCheckout();
 }
+document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => show(b.dataset.go)));
+
+/* ---------- who is buying: Minecraft name, then Discord ---------- */
+
+// Public id of the Discord application (Developer Portal, OAuth2). Empty = the Discord step is skipped.
+const DISCORD_CLIENT_ID = "";
+
+const user = () => store.get("hawk.user");
+const discord = () => { try { return JSON.parse(store.get("hawk.discord")); } catch { return null; } };
+
+let mode = "java";
+document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
+  mode = t.dataset.mode;
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+  $("login-name").maxLength = mode === "java" ? 16 : 15;
+  $("login-name").placeholder = mode === "java" ? "Enter your username" : "Enter your Xbox gamertag";
+  $("login-name").focus();
+}));
+
+// shortcut: only the name's shape is checked here; Tebex rejects a name that doesn't exist when the basket is made.
+$("login-form").onsubmit = (e) => {
+  e.preventDefault();
+  const raw = $("login-name").value.trim().replace(/^\./, "");
+  const ok = mode === "java" ? /^[A-Za-z0-9_]{3,16}$/.test(raw) : /^[A-Za-z0-9_ ]{1,15}$/.test(raw);
+  if (!ok) {
+    $("login-err").textContent = mode === "java" ? "Java names are 3 to 16 letters, numbers or underscores." : "Gamertags are up to 15 letters, numbers or spaces.";
+    $("login-err").hidden = false;
+    return;
+  }
+  const name = mode === "java" ? raw : "." + raw.replace(/ /g, "_"); // Geyser: Bedrock names start with a dot
+  if (name !== user()) store.set("hawk.basket", null); // a basket belongs to one player
+  store.set("hawk.user", name);
+  showUser();
+  proceed();
+};
 
 function showUser() {
-  const u = store.get("hawk.user");
-  $("user-btn").textContent = u || "Log in";
-  $("cart-user").textContent = u ? `Buying for ${u}` : "";
+  $("user-btn").textContent = user() || "Log in";
+}
+
+$("discord-btn").onclick = () => {
+  const state = crypto.randomUUID();
+  sessionStorage.setItem("hawk.state", state);
+  const q = new URLSearchParams({
+    client_id: DISCORD_CLIENT_ID, response_type: "token", scope: "identify", state,
+    redirect_uri: location.origin + location.pathname,
+  });
+  location.href = "https://discord.com/oauth2/authorize?" + q;
+};
+
+// Discord sends the visitor back with the token in the URL fragment; swap it for their id and name, then drop it.
+async function discordReturn() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has("access_token")) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (h.get("state") !== sessionStorage.getItem("hawk.state")) return notice("Discord login didn't match, try again.", true);
+  try {
+    const r = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + h.get("access_token") } });
+    const u = await r.json();
+    if (!u.id) throw new Error();
+    store.set("hawk.discord", JSON.stringify({ id: u.id, name: u.global_name || u.username }));
+    store.set("hawk.basket", null);
+  } catch { notice("Couldn't read your Discord account, try again.", true); }
+}
+
+/* ---------- buying ---------- */
+
+let pending = null; // the package the visitor clicked before logging in
+const find = (id) => categories.flatMap((c) => c.packages).find((p) => p.id === id);
+
+function buy(pkg, type) {
+  pending = { id: pkg.id, type };
+  sessionStorage.setItem("hawk.pending", JSON.stringify(pending));
+  proceed();
+}
+
+async function proceed() {
+  if (!user()) return show("login");
+  if (DISCORD_CLIENT_ID && !discord()) return show("discord");
+  const want = pending || JSON.parse(sessionStorage.getItem("hawk.pending") || "null");
+  pending = null;
+  sessionStorage.removeItem("hawk.pending");
+  if (want && find(want.id)) await addToBasket(find(want.id), want.type);
+  show("checkout");
 }
 
 async function ensureBasket() {
-  const user = store.get("hawk.user") || (await askUsername());
-  if (!user) return null;
+  const owner = user() + "|" + (discord()?.id || "");
   const id = store.get("hawk.basket");
-  if (id) {
+  if (id && store.get("hawk.owner") === owner) {
     try {
       const b = await call(`/accounts/${TOKEN}/baskets/${id}`);
       if (!b.complete) return (basket = b);
     } catch {}
   }
   const here = location.origin + location.pathname;
+  const d = discord();
   basket = await call(`/accounts/${TOKEN}/baskets`, "POST", {
-    username: user,
+    username: user(),
     complete_url: here + "?done=1",
     cancel_url: here,
     complete_auto_redirect: true,
+    ...(d && { custom: { discord_id: d.id, discord_name: d.name } }), // comes back on Tebex's payment webhook
   });
   store.set("hawk.basket", basket.ident);
+  store.set("hawk.owner", owner);
   return basket;
 }
 
-async function add(p, type) {
+async function addToBasket(p, type) {
   try {
-    if (!(await ensureBasket())) return;
+    await ensureBasket();
     // shortcut: every package is a rank bought once, so no quantities; allow them when keys or items are sold.
     const lines = basket.packages || [];
-    if (lines.some((x) => x.id === p.id)) { openCart(); return notice("That is already in your cart."); }
+    if (lines.some((x) => x.id === p.id)) return;
     const other = lines.find((x) => x.name === p.name); // monthly and lifetime of the same rank replace each other
-    if (other) await remove(other.id);
+    if (other) await remove(other.id, false);
     const body = { package_id: p.id, quantity: 1 };
     if (type === "subscription") body.type = "subscription";
     basket = await call(`/baskets/${basket.ident}/packages`, "POST", body);
-    renderCart();
-    openCart();
   } catch (e) {
     notice(e.message, true);
   }
 }
 
-async function setQty(id, quantity) {
-  try {
-    basket = await call(`/baskets/${basket.ident}/packages/${id}`, "PUT", { quantity });
-    renderCart();
-  } catch (e) {
-    notice(e.message, true);
-  }
-}
-
-async function remove(id) {
+async function remove(id, redraw = true) {
   try {
     basket = await call(`/baskets/${basket.ident}/packages/remove`, "POST", { package_id: id });
-    renderCart();
+    if (redraw) renderCheckout();
   } catch (e) {
     notice(e.message, true);
   }
 }
 
-function renderCart() {
+function renderCheckout() {
   const items = basket?.packages || [];
   $("cart-count").textContent = items.reduce((n, p) => n + p.in_basket.quantity, 0);
-  $("cart-lines").replaceChildren(...items.map((p) => {
+  const u = user();
+  $("co-name").textContent = u || "";
+  $("co-discord").textContent = discord() ? "Discord: " + discord().name : "";
+  $("co-avatar").src = u && !u.startsWith(".") ? `https://mc-heads.net/avatar/${encodeURIComponent(u)}/96` : "favicon.png?v=2";
+  $("co-total").textContent = basket && items.length ? `Total: ${money(basket.total_price)} ${basket.currency}` : "";
+  $("co-lines").replaceChildren(...items.map((p) => {
     const li = document.createElement("li");
-    li.innerHTML = `<img alt=""><div class="grow"><strong></strong><div class="muted"></div></div>`;
-    li.querySelector("img").src = p.image || "favicon.png";
-    li.querySelector("strong").textContent = p.name + (p.in_basket.quantity > 1 ? ` ×${p.in_basket.quantity}` : "")
-      + (p.type === "subscription" || p.in_basket.type === "subscription" ? " (monthly)" : "");
-    li.querySelector(".muted").textContent = money(p.in_basket.price);
-    if (p.in_basket.quantity > 1) li.append(button("−1", "link", () => setQty(p.id, p.in_basket.quantity - 1)));
-    li.append(button("Remove", "link danger", () => remove(p.id)));
+    const sub = p.in_basket.type === "subscription" || p.type === "subscription";
+    li.innerHTML = `<div class="ln"><strong></strong><small class="muted"></small></div><span class="lp"></span><button class="x" type="button" aria-label="Remove"></button>`;
+    li.querySelector("strong").textContent = p.name;
+    li.querySelector("small").textContent = sub ? "Monthly subscription" : "Permanent";
+    li.querySelector(".lp").textContent = money(p.in_basket.price) + (sub ? " /month" : "");
+    li.querySelector(".x").textContent = "×";
+    li.querySelector(".x").onclick = () => remove(p.id);
     return li;
   }));
-  if (!items.length) $("cart-lines").innerHTML = '<li class="muted">Your cart is empty.</li>';
-  $("cart-total").textContent = basket ? money(basket.total_price) : "–";
+  if (!items.length) $("co-lines").innerHTML = '<li class="muted empty">Your cart is empty.</li>';
   $("checkout").disabled = !items.length || !basket.links?.checkout;
 }
-
-const openCart = () => { $("cart").classList.add("open"); $("cart").setAttribute("aria-hidden", "false"); };
-const closeCart = () => { $("cart").classList.remove("open"); $("cart").setAttribute("aria-hidden", "true"); };
 
 /* ---------- page wiring ---------- */
 
@@ -256,11 +319,10 @@ document.addEventListener("pointermove", (e) => {
 });
 document.documentElement.addEventListener("mouseleave", () => (glow.style.opacity = 0));
 
-$("cart-btn").onclick = openCart;
-$("user-btn").onclick = askUsername;
+$("cart-btn").onclick = () => show("checkout");
+$("user-btn").onclick = () => show("login");
+$("co-switch").onclick = () => show("login");
 $("checkout").onclick = () => basket?.links?.checkout && (location.href = basket.links.checkout);
-document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => (b.closest("dialog") ? b.closest("dialog").close() : closeCart())));
-document.addEventListener("keydown", (e) => e.key === "Escape" && closeCart());
 $("ip").onclick = async () => {
   try { await navigator.clipboard.writeText(SERVER); notice("Server address copied. See you in game!"); } catch {}
 };
@@ -278,8 +340,11 @@ if (new URLSearchParams(location.search).has("done")) {
 
 showUser();
 loadStore().then(async () => {
+  await discordReturn();
   const id = store.get("hawk.basket");
-  if (!id) return renderCart();
-  try { basket = await call(`/accounts/${TOKEN}/baskets/${id}`); if (basket.complete) { basket = null; store.set("hawk.basket", null); } } catch { basket = null; }
-  renderCart();
+  if (id) {
+    try { basket = await call(`/accounts/${TOKEN}/baskets/${id}`); if (basket.complete) { basket = null; store.set("hawk.basket", null); } } catch { basket = null; }
+  }
+  if (sessionStorage.getItem("hawk.pending")) return proceed(); // back from the Discord login: carry on to checkout
+  renderCheckout();
 });

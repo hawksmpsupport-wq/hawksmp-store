@@ -6,7 +6,7 @@
 <title>HawkSMP Store</title>
 <meta name="description" content="Ranks, keys and more for HawkSMP. Every purchase supports the server.">
 <link rel="icon" href="favicon.png?v=2">
-<link rel="stylesheet" href="style.css?v=20261127g">
+<link rel="stylesheet" href="style.css?v=20261128b">
 </head>
 <body>
 
@@ -24,7 +24,56 @@
 
 <div class="notice" id="notice" hidden></div>
 
-<main id="sections"><p class="muted center">Loading the store…</p></main>
+<!-- one page, four views: app.js shows exactly one of the elements with data-view -->
+<main id="sections" data-view="store"><p class="muted center">Loading the store…</p></main>
+
+<main class="flow" data-view="login" hidden>
+  <div class="panel">
+    <h2 class="panel-title">Enter your Minecraft Username</h2>
+    <div class="panel-body">
+      <div class="tabs">
+        <button class="tab on" type="button" data-mode="java">JAVA</button>
+        <button class="tab" type="button" data-mode="bedrock">BEDROCK</button>
+      </div>
+      <form class="uform" id="login-form" novalidate>
+        <input id="login-name" name="name" required maxlength="16" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="Enter your username" aria-label="Minecraft username">
+        <button class="btn primary" type="submit">Continue ›</button>
+      </form>
+      <p class="err" id="login-err" hidden></p>
+      <button class="btn link" type="button" data-go="store">← Back to the store</button>
+    </div>
+  </div>
+</main>
+
+<main class="flow" data-view="discord" hidden>
+  <div class="panel">
+    <h2 class="panel-title">Connect your Discord</h2>
+    <div class="panel-body">
+      <p class="muted">We use it to give you your Customer role on the HawkSMP Discord. We only read your Discord name and ID.</p>
+      <button class="btn primary big" id="discord-btn" type="button">Continue with Discord</button>
+      <button class="btn link" type="button" data-go="login">← Change Minecraft username</button>
+    </div>
+  </div>
+</main>
+
+<main class="flow" data-view="checkout" hidden>
+  <div class="panel wide">
+    <div class="panel-title head-row">
+      <img class="mini" src="favicon.png?v=2" alt="">
+      <div><h2>Checkout</h2><small id="co-total"></small></div>
+    </div>
+    <div class="panel-body">
+      <div class="who">
+        <img id="co-avatar" alt="" width="48" height="48">
+        <div class="who-name"><small>You are currently signed in as</small><strong id="co-name"></strong><span class="muted" id="co-discord"></span></div>
+        <div class="who-switch"><small>Wrong account?</small><button class="btn link" id="co-switch" type="button">Switch Accounts</button></div>
+      </div>
+      <ul class="lines" id="co-lines"></ul>
+      <button class="btn primary big" id="checkout" type="button" disabled>Proceed to checkout »</button>
+      <button class="btn link" type="button" data-go="store">← Continue shopping</button>
+    </div>
+  </div>
+</main>
 
 <footer>
   <p class="brand">hawksmp.net</p>
@@ -32,25 +81,6 @@
   <p><a href="https://hawksmp-store.tebex.store" rel="noopener">Classic store</a> · <a href="https://discord.gg/hawksmp" target="_blank" rel="noopener">Support</a></p>
 </footer>
 
-<aside class="drawer" id="cart" aria-hidden="true">
-  <div class="drawer-head"><h2>Your cart</h2><button class="x" data-close type="button" aria-label="Close">×</button></div>
-  <p class="muted" id="cart-user"></p>
-  <ul class="lines" id="cart-lines"></ul>
-  <div class="drawer-foot">
-    <div class="total"><span>Total</span><strong id="cart-total">–</strong></div>
-    <button class="btn primary wide" id="checkout" type="button" disabled>Checkout</button>
-  </div>
-</aside>
-
-<dialog id="login">
-  <form method="dialog" id="login-form">
-    <h2>Who is this for?</h2>
-    <p class="muted">Enter your Minecraft name. Bedrock players: start it with a dot, like <code>.Steve</code>.</p>
-    <input id="login-name" name="name" required minlength="2" maxlength="17" pattern="\.?[A-Za-z0-9_]{2,16}" autocomplete="nickname" placeholder="Username">
-    <div class="row"><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn primary" value="ok" type="submit">Continue</button></div>
-  </form>
-</dialog>
-
-<script src="app.js?v=20261127g"></script>
+<script src="app.js?v=20261128b"></script>
 </body>
 </html>
