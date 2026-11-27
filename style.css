@@ -9,9 +9,9 @@
   --text: #f3f3f5;
   --muted: #9b9ba6;
   --gold: #f2a516;
-  --buy-bg: #1d1c1a;
-  --buy-line: #36342c;
-  --buy-text: #e2d3a0;
+  --buy-bg: #1c1c20;
+  --buy-line: #34343b;
+  --buy-text: #e6e6ea;
   --gold-bg: #231c0c;
   --gold-line: #4d3b12;
   --red: #e0444c;
@@ -89,10 +89,9 @@ section + section { margin-top: 44px; }
 .price {
   display: flex; align-items: baseline; justify-content: center; gap: 8px; width: 100%;
   background: var(--buy-bg); border: 1px solid var(--buy-line); border-radius: 12px; padding: 13px 14px;
-  color: var(--buy-text); font: 400 24px var(--display); cursor: pointer;
+  color: var(--buy-text); font: 400 14px var(--display); white-space: nowrap; cursor: pointer;
 }
-.price:hover { border-color: #6a5f3a; }
-.price small { font: 400 14px var(--display); }
+.price:hover { border-color: #5a5a64; }
 .price em { font: 400 14px var(--display); font-style: normal; color: var(--muted); }
 .price s { color: var(--muted); font-size: 14px; font-weight: 500; }
 
@@ -138,4 +137,4 @@ footer .brand { font: 400 20px var(--display); color: var(--text); }
 }
 
 /* Minecraftia has tall default line metrics and the font shorthands above reset line-height, so pin it last */
-.sec-head h2, .price, .price small, .price em, .drawer-head h2, dialog h2, footer .brand, .total { line-height: 1.2; }
+.sec-head h2, .price, .price em, .drawer-head h2, dialog h2, footer .brand, .total { line-height: 1.2; }

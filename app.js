@@ -117,7 +117,7 @@ function card(pkgs) {
     b.className = "price" + (type === "subscription" ? " main" : "");
     b.setAttribute("aria-label", `${type === "subscription" ? "Subscribe to" : "Buy"} ${pkg.name} for ${money(pkg.total_price)}`);
     if (pkg.discount > 0) b.append(Object.assign(document.createElement("s"), { textContent: money(pkg.total_price + pkg.discount) }));
-    b.append(money(pkg.total_price), Object.assign(document.createElement("small"), { textContent: pkg.currency }));
+    b.append(money(pkg.total_price));
     if (isRank) b.append(Object.assign(document.createElement("em"), { textContent: type === "subscription" ? "/month" : "one time" }));
     b.onclick = () => add(pkg, type);
     el.querySelector(".buy").append(b);
