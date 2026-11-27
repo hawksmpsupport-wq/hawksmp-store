@@ -89,12 +89,17 @@ function perks(html) {
     .map((s) => s[0].toUpperCase() + s.slice(1));
 }
 
+// Rank colours by package name: VIP green, VIP+ darker green, Hawk yellow. Other ranks fall back to the gold in the CSS.
+const RANK_COLORS = { vip: "#4cd964", "vip+": "#1f9d4a", hawk: "#f2c516" };
+
 function card(pkgs) {
   const p = pkgs[0];
   const opts = options(pkgs);
   const isRank = opts.some(([, t]) => t === "subscription");
   const el = document.createElement("article");
   el.className = "card" + (isRank ? " rank" : " item");
+  const accent = isRank && RANK_COLORS[p.name.trim().toLowerCase()];
+  if (accent) el.style.setProperty("--accent", accent);
   el.innerHTML = `<div class="img"></div><h3></h3><ul class="perks"></ul><div class="buy"></div>`;
   el.querySelector("h3").textContent = p.name;
   if (!isRank && p.image) {
