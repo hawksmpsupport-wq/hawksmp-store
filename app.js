@@ -224,6 +224,14 @@ const closeCart = () => { $("cart").classList.remove("open"); $("cart").setAttri
 
 /* ---------- page wiring ---------- */
 
+const glow = document.body.appendChild(Object.assign(document.createElement("div"), { className: "cursor-glow" }));
+document.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  glow.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+  glow.style.opacity = 1;
+});
+document.documentElement.addEventListener("mouseleave", () => (glow.style.opacity = 0));
+
 $("cart-btn").onclick = openCart;
 $("user-btn").onclick = askUsername;
 $("checkout").onclick = () => basket?.links?.checkout && (location.href = basket.links.checkout);

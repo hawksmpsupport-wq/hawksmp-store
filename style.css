@@ -48,7 +48,7 @@ code { font-family: ui-monospace, Consolas, monospace; }
 .badge { background: var(--gold-bg); color: var(--gold); border-radius: 6px; padding: 0 6px; font-size: 12px; }
 
 .head { text-align: center; padding: 18px 16px 6px; }
-.head .logo { width: min(300px, 72vw); height: auto; }
+.head .logo { width: min(300px, 72vw); height: auto; filter: drop-shadow(0 0 22px #f2a51647) drop-shadow(0 0 6px #f2a5162e); }
 .head h1 { margin: 6px 0 4px; font: 700 40px/1.2 var(--display); }
 .head p { margin: 0 0 14px; color: var(--muted); }
 .ip { background: none; border: 0; color: var(--text); cursor: pointer; padding: 4px 8px; font-size: 15px; display: inline-flex; gap: 10px; align-items: center; }
@@ -86,16 +86,21 @@ section + section { margin-top: 44px; }
 .buy { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
 .price {
   display: flex; align-items: baseline; justify-content: center; gap: 8px; width: 100%;
-  background: color-mix(in srgb, var(--accent, var(--gold)) 13%, var(--bg)); border: 1px solid color-mix(in srgb, var(--accent, var(--gold)) 38%, var(--bg));
-  border-radius: 12px; padding: 13px 14px;
-  color: var(--accent, var(--gold)); font: 700 24px var(--display); cursor: pointer;
+  background: var(--gold-bg); border: 1px solid var(--gold-line); border-radius: 12px; padding: 13px 14px;
+  color: var(--gold); font: 700 24px var(--display); cursor: pointer;
 }
-.price:hover { border-color: var(--accent, var(--gold)); }
+.price:hover { border-color: var(--gold); }
 .price small { font: 700 14px var(--display); }
 .price em { font: 400 14px var(--display); font-style: normal; color: var(--muted); }
 .price s { color: var(--muted); font-size: 14px; font-weight: 500; }
-.price:not(.main) { background: var(--card-2); border-color: var(--line); color: var(--text); }
-.price:not(.main):hover { border-color: #5a5a64; }
+
+/* soft white glow that follows the mouse (app.js moves it); not shown on touch screens */
+.cursor-glow {
+  position: fixed; left: 0; top: 0; width: 280px; height: 280px; margin: -140px 0 0 -140px; z-index: 50;
+  pointer-events: none; opacity: 0; transition: opacity .25s; will-change: transform;
+  background: radial-gradient(circle, #ffffff24, #ffffff0a 40%, transparent 68%);
+}
+@media (hover: none) { .cursor-glow { display: none; } }
 
 .drawer {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 10; width: min(400px, 100vw);
