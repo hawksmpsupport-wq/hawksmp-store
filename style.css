@@ -85,6 +85,8 @@ section + section { margin-top: 44px; }
 .perks li:last-child { border-bottom: 0; }
 .perks:empty { display: none; }
 .item .perks { margin: 8px 0 14px; }
+.manage { display: block; margin-top: 12px; text-align: center; color: var(--muted); font-size: 13px; }
+.manage:hover { color: var(--text); }
 .item .perks li { display: block; border: 0; padding: 2px 0; color: var(--muted); }
 
 .buy { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }

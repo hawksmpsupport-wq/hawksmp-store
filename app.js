@@ -91,6 +91,10 @@ function perks(html) {
 
 // Rank colours by package name: VIP green, VIP+ darker green, Hawk yellow. Other ranks fall back to the gold in the CSS.
 const RANK_COLORS = { vip: "#4cd964", "vip+": "#1f9d4a", hawk: "#f2c516" };
+// /string cooldown per rank (HawkString rank-cooldown-seconds); the default for everyone else is 30s.
+const STRING_COOLDOWN = { vip: "25s", "vip+": "20s", hawk: "15s" };
+// Tebex's customer portal: buyers log in with their checkout email and cancel monthly ranks there.
+const MANAGE_SUBS = "https://checkout.tebex.io/payment-history/login";
 
 // "4 homes" becomes "Homes ... 4" like the DonutSMP cards; other perks stay a plain label.
 function perkRow(t) {
@@ -119,6 +123,12 @@ function card(pkgs) {
     el.querySelector(".img").append(img);
   } else el.querySelector(".img").remove();
   el.querySelector(".perks").replaceChildren(...perks(p.description).map(perkRow));
+  const cd = isRank && STRING_COOLDOWN[p.name.trim().toLowerCase()];
+  if (cd) {
+    const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("span"), { textContent: "/string cooldown" }), Object.assign(document.createElement("b"), { textContent: cd }));
+    el.querySelector(".perks").append(li);
+  }
 
   for (const [pkg, type] of opts) {
     const b = document.createElement("button");
@@ -131,6 +141,7 @@ function card(pkgs) {
     b.onclick = () => buy(pkg, type);
     el.querySelector(".buy").append(b);
   }
+  if (isRank) el.append(Object.assign(document.createElement("a"), { className: "manage", href: MANAGE_SUBS, target: "_blank", rel: "noopener", textContent: "Monthly? Cancel anytime: manage subscription" }));
   return el;
 }
 
