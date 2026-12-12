@@ -54,7 +54,7 @@ function section(c) {
   el.innerHTML = `<div class="sec-head"><h2></h2><p></p></div><div class="grid"></div>`;
   el.querySelector("h2").textContent = c.name;
   el.querySelector("p").textContent = plain(c.description); // text only: the Tebex panel writes HTML
-  el.querySelector(".grid").replaceChildren(...groupByName(c.packages).map(card));
+  el.querySelector(".grid").replaceChildren(...groupByName(c.packages.filter((p) => !UPGRADE.test(p.name))).map(card));
   return el;
 }
 
@@ -63,6 +63,10 @@ function plain(html) {
   d.innerHTML = html || "";
   return d.textContent.replace(/\s+/g, " ").trim();
 }
+
+// "VIP to VIP+ upgrade" packages: no card of their own, they are extra buttons on the card of the rank they give.
+const UPGRADE = /^(.+) to (.+) upgrade$/i;
+const upgradesTo = (rank) => categories.flatMap((c) => c.packages).filter((p) => p.name.match(UPGRADE)?.[2].toLowerCase() === rank.trim().toLowerCase());
 
 // A rank sold monthly and for life is two Tebex packages with the same name: one subscription, one single.
 function groupByName(packages) {
@@ -139,6 +143,13 @@ function card(pkgs) {
     b.append(money(pkg.total_price), Object.assign(document.createElement("small"), { textContent: pkg.currency }));
     if (isRank) b.append(Object.assign(document.createElement("em"), { textContent: type === "subscription" ? "/month" : "one time" }));
     b.onclick = () => buy(pkg, type);
+    el.querySelector(".buy").append(b);
+  }
+  const ups = isRank ? upgradesTo(p.name) : [];
+  if (ups.length) el.querySelector(".buy").append(Object.assign(document.createElement("p"), { className: "up-note", textContent: "Already on a monthly rank? Pay the difference. It lasts until your current month ends. Lifetime ranks can't be upgraded." }));
+  for (const u of ups) {
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "price up", onclick: () => buy(u, "single") });
+    b.append(money(u.total_price), Object.assign(document.createElement("em"), { textContent: "upgrade from " + u.name.match(UPGRADE)[1] }));
     el.querySelector(".buy").append(b);
   }
   if (isRank) el.append(Object.assign(document.createElement("a"), { className: "manage", href: MANAGE_SUBS, target: "_blank", rel: "noopener", textContent: "Monthly? Cancel anytime: manage subscription" }));
@@ -245,8 +256,8 @@ async function proceed() {
   const want = pending || JSON.parse(sessionStorage.getItem("hawk.pending") || "null");
   pending = null;
   sessionStorage.removeItem("hawk.pending");
-  if (want && find(want.id)) await addToBasket(find(want.id), want.type);
-  show("checkout");
+  show("checkout"); // before adding: show() hides the notice, and a refusal from Tebex must stay readable
+  if (want && find(want.id)) { await addToBasket(find(want.id), want.type); renderCheckout(); }
 }
 
 async function ensureBasket() {
@@ -310,7 +321,7 @@ function renderCheckout() {
     const sub = p.in_basket.type === "subscription" || p.type === "subscription";
     li.innerHTML = `<div class="ln"><strong></strong><small class="muted"></small></div><span class="lp"></span><button class="x" type="button" aria-label="Remove"></button>`;
     li.querySelector("strong").textContent = p.name;
-    li.querySelector("small").textContent = sub ? "Monthly subscription" : "Permanent";
+    li.querySelector("small").textContent = sub ? "Monthly subscription" : UPGRADE.test(p.name) ? "Until your current month ends" : "Permanent";
     li.querySelector(".lp").textContent = money(p.in_basket.price) + (sub ? " /month" : "");
     li.querySelector(".x").textContent = "×";
     li.querySelector(".x").onclick = () => remove(p.id);

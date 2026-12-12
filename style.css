@@ -98,6 +98,8 @@ section + section { margin-top: 44px; }
 .price:hover { border-color: #5e5230; background: #23211b; }
 .price small { font: 400 14px var(--display); }
 .price em { font: 700 14px var(--display); font-style: normal; color: #99999c; }
+.up-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+.price.up { font-size: 18px; padding: 10px 14px; }
 .price s { color: var(--muted); font-size: 14px; font-weight: 500; }
 
 /* login / discord / checkout screens: one dark panel with a hard offset shadow, like the DonutSMP store */
