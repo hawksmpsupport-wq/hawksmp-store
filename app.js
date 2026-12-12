@@ -295,7 +295,9 @@ async function addToBasket(p, type) {
     if (type === "subscription") body.type = "subscription";
     basket = await call(`/baskets/${basket.ident}/packages`, "POST", body);
   } catch (e) {
-    notice(e.message, true);
+    const from = p.name.match(UPGRADE)?.[1];
+    // Tebex only says "The product isn't purchasable" when the rank you upgrade from is missing
+    notice(from && e.status === 400 ? `${user()} has no monthly ${from}, so there is nothing to upgrade. Buy the rank itself instead.` : e.message, true);
   }
 }
 
