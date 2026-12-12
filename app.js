@@ -44,6 +44,11 @@ async function loadStore() {
   const cur = categories[0]?.packages[0]?.currency || "EUR";
   const fmt = new Intl.NumberFormat(undefined, { style: "currency", currency: cur });
   money = (n) => fmt.format(n);
+  render();
+  findUpgrades(); // not awaited: the page shouldn't wait for it
+}
+
+function render() {
   $("sections").replaceChildren(...(categories.length ? categories.map(section) : [Object.assign(document.createElement("p"), { className: "muted center", textContent: "Nothing for sale right now." })]));
 }
 
@@ -67,6 +72,31 @@ function plain(html) {
 // "VIP to VIP+ upgrade" packages: no card of their own, they are extra buttons on the card of the rank they give.
 const UPGRADE = /^(.+) to (.+) upgrade$/i;
 const upgradesTo = (rank) => categories.flatMap((c) => c.packages).filter((p) => p.name.match(UPGRADE)?.[2].toLowerCase() === rank.trim().toLowerCase());
+
+// Upgrades are only shown to a logged-in player who can buy them. The public API can't say which rank someone has,
+// but Tebex refuses an upgrade without its rank, so try each one in a throwaway basket.
+let eligible = new Set();
+async function findUpgrades() {
+  const name = user();
+  const found = new Set();
+  const ups = categories.flatMap((c) => c.packages).filter((p) => UPGRADE.test(p.name));
+  if (name && ups.length) {
+    try {
+      const here = location.origin + location.pathname;
+      const probe = await call(`/accounts/${TOKEN}/baskets`, "POST", { username: name, complete_url: here, cancel_url: here });
+      for (const u of ups) {
+        try {
+          await call(`/baskets/${probe.ident}/packages`, "POST", { package_id: u.id, quantity: 1 });
+          found.add(u.id);
+          await call(`/baskets/${probe.ident}/packages/remove`, "POST", { package_id: u.id });
+        } catch {} // no rank to upgrade from
+      }
+    } catch {} // unknown name or Tebex down: show no upgrades
+  }
+  if (name !== user()) return; // someone else logged in meanwhile
+  eligible = found;
+  render();
+}
 
 // A rank sold monthly and for life is two Tebex packages with the same name: one subscription, one single.
 function groupByName(packages) {
@@ -145,8 +175,8 @@ function card(pkgs) {
     b.onclick = () => buy(pkg, type);
     el.querySelector(".buy").append(b);
   }
-  const ups = isRank ? upgradesTo(p.name) : [];
-  if (ups.length) el.querySelector(".buy").append(Object.assign(document.createElement("p"), { className: "up-note", textContent: "Already on a monthly rank? Pay the difference. It lasts until your current month ends. Lifetime ranks can't be upgraded." }));
+  const ups = isRank ? upgradesTo(p.name).filter((u) => eligible.has(u.id)) : [];
+  if (ups.length) el.querySelector(".buy").append(Object.assign(document.createElement("p"), { className: "up-note", textContent: "Upgrade your monthly rank and pay the difference. It lasts until your current month ends. Lifetime ranks can't be upgraded." }));
   for (const u of ups) {
     const b = Object.assign(document.createElement("button"), { type: "button", className: "price up", onclick: () => buy(u, "single") });
     b.append(money(u.total_price), Object.assign(document.createElement("em"), { textContent: "upgrade from " + u.name.match(UPGRADE)[1] }));
@@ -207,6 +237,7 @@ $("login-form").onsubmit = (e) => {
   if (name !== user()) store.set("hawk.basket", null); // a basket belongs to one player
   store.set("hawk.user", name);
   showUser();
+  findUpgrades();
   proceed();
 };
 
