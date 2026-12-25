@@ -98,11 +98,11 @@ async function findUpgrades() {
   render();
 }
 
-// A rank sold monthly and for life is two Tebex packages with the same name: one subscription, one single.
+// Ranks are monthly only: a one-time package with the same name as a subscription (a lifetime rank) is not shown.
 function groupByName(packages) {
   const groups = new Map();
   for (const p of packages) groups.set(p.name, [...(groups.get(p.name) || []), p]);
-  return [...groups.values()];
+  return [...groups.values()].map((g) => (g.some((p) => p.type === "subscription") ? g.filter((p) => p.type === "subscription") : g));
 }
 
 // [package, purchase type] pairs, monthly first. A "both" package is one price, buyable either way.
@@ -176,7 +176,7 @@ function card(pkgs) {
     el.querySelector(".buy").append(b);
   }
   const ups = isRank ? upgradesTo(p.name).filter((u) => eligible.has(u.id)) : [];
-  if (ups.length) el.querySelector(".buy").append(Object.assign(document.createElement("p"), { className: "up-note", textContent: "Upgrade your monthly rank and pay the difference. It lasts until your current month ends. Lifetime ranks can't be upgraded." }));
+  if (ups.length) el.querySelector(".buy").append(Object.assign(document.createElement("p"), { className: "up-note", textContent: "Upgrade your monthly rank and pay the difference. It lasts until your current month ends." }));
   for (const u of ups) {
     const b = Object.assign(document.createElement("button"), { type: "button", className: "price up", onclick: () => buy(u, "single") });
     b.append(money(u.total_price), Object.assign(document.createElement("em"), { textContent: "upgrade from " + u.name.match(UPGRADE)[1] }));
