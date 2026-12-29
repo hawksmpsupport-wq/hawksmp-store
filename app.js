@@ -8,6 +8,8 @@ const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
 };
+// The server can only hand out cosmetics after its 3am restart on 30 December. Delete this and its use once that has passed.
+const COSMETICS_FROM = Date.UTC(2026, 11, 30, 1, 30);
 let categories = [];
 let basket = null;
 let money = (n) => String(n);
@@ -36,7 +38,7 @@ function notice(text, error = false) {
 
 async function loadStore() {
   try {
-    categories = (await call(`/accounts/${TOKEN}/categories?includePackages=1`)).filter((c) => c.packages.length);
+    categories = (await call(`/accounts/${TOKEN}/categories?includePackages=1`)).filter((c) => c.packages.length && (Date.now() > COSMETICS_FROM || !["Kill Effects", "Cosmetics"].includes(c.name)));
   } catch (e) {
     $("sections").innerHTML = "";
     return notice("The store couldn't load. Try again in a minute. (" + e.message + ")", true);
