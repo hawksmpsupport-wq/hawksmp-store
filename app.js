@@ -56,6 +56,7 @@ function render() {
 function section(c) {
   const el = document.createElement("section");
   el.id = c.slug;
+  el.className = "sec " + c.slug;
   el.innerHTML = `<div class="sec-head"><h2></h2><p></p></div><div class="grid"></div>`;
   el.querySelector("h2").textContent = c.name;
   el.querySelector("p").textContent = plain(c.description); // text only: the Tebex panel writes HTML
@@ -139,24 +140,39 @@ function perkRow(t) {
   return li;
 }
 
+// Bigger shard packs: what the money would buy without the bonus, and the bonus.
+const SHARD_BONUS = { "2750-shards": ["2,500", "+10%"], "6000-shards": ["5,000", "+20%"], "13000-shards": ["10,000", "+30%"], "35000-shards": ["25,000", "+40%"], "75000-shards": ["50,000", "+50%"] };
+
 function card(pkgs) {
   const p = pkgs[0];
   const opts = options(pkgs);
   const isRank = opts.some(([, t]) => t === "subscription");
   const el = document.createElement("article");
-  el.className = "card" + (isRank ? " rank" : " item");
+  const slug = p.name.toLowerCase().replace(/,/g, "").replace(/[^a-z0-9]+/g, "-");
+  const shards = p.name.match(/^([\d,]+) Shards$/i);
+  el.className = "card" + (isRank ? " rank" : shards ? " item shards" : " item");
   const accent = isRank && RANK_COLORS[p.name.trim().toLowerCase()];
   if (accent) el.style.setProperty("--accent", accent);
   el.innerHTML = `<div class="img"></div><h3></h3><ul class="perks"></ul><div class="buy"></div>`;
-  el.querySelector("h3").textContent = p.name;
-  if (!isRank && p.image) {
+  el.querySelector("h3").textContent = shards ? shards[1] : p.name;
+  if (shards) {
+    el.setAttribute("aria-label", p.name);
+    const base = SHARD_BONUS[slug];
+    const note = Object.assign(document.createElement("p"), { className: "bonus" });
+    if (base) note.append(Object.assign(document.createElement("s"), { textContent: base[0] }), " " + base[1]);
+    el.querySelector("h3").after(note);
+    el.querySelector(".img").before(el.querySelector("h3"), note); // amount on top, like a coin shop
+  }
+  if (!isRank) {
     const img = new Image();
-    img.src = p.image;
+    img.src = `img/${slug}.png`; // made by us; a package without one shows the picture set in Tebex
+    img.onerror = () => { img.onerror = null; p.image ? (img.src = p.image) : img.parentElement?.remove(); };
     img.alt = p.name;
     img.loading = "lazy";
     el.querySelector(".img").append(img);
   } else el.querySelector(".img").remove();
-  el.querySelector(".perks").replaceChildren(...perks(p.description).map(perkRow));
+  if (isRank) el.querySelector(".perks").replaceChildren(...perks(p.description).map(perkRow));
+  else if (!shards && plain(p.description)) el.querySelector(".perks").append(Object.assign(document.createElement("li"), { textContent: plain(p.description) }));
   const cd = isRank && STRING_COOLDOWN[p.name.trim().toLowerCase()];
   if (cd) {
     const li = document.createElement("li");
@@ -317,7 +333,7 @@ async function ensureBasket() {
 async function addToBasket(p, type) {
   try {
     await ensureBasket();
-    // shortcut: every package is a rank bought once, so no quantities; allow them when keys or items are sold.
+    // shortcut: one of each package per order, no quantities; a second shard pack of the same size needs a second order.
     const lines = basket.packages || [];
     if (lines.some((x) => x.id === p.id)) return;
     const other = lines.find((x) => x.name === p.name); // monthly and lifetime of the same rank replace each other
@@ -354,7 +370,7 @@ function renderCheckout() {
     const sub = p.in_basket.type === "subscription" || p.type === "subscription";
     li.innerHTML = `<div class="ln"><strong></strong><small class="muted"></small></div><span class="lp"></span><button class="x" type="button" aria-label="Remove"></button>`;
     li.querySelector("strong").textContent = p.name;
-    li.querySelector("small").textContent = sub ? "Monthly subscription" : UPGRADE.test(p.name) ? "Until your current month ends" : "Permanent";
+    li.querySelector("small").textContent = sub ? "Monthly subscription" : UPGRADE.test(p.name) ? "Until your current month ends" : / Shards$/i.test(p.name) ? "Added to your shards in game" : "Permanent";
     li.querySelector(".lp").textContent = money(p.in_basket.price) + (sub ? " /month" : "");
     li.querySelector(".x").textContent = "×";
     li.querySelector(".x").onclick = () => remove(p.id);
